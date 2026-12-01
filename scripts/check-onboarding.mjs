@@ -20,13 +20,13 @@ async function request(url,body,method=body?'POST':'GET'){
 async function data(url,body,method){const r=await request(url,body,method),v=await r.json();assert.equal(r.status,200,JSON.stringify(v));return v}
 try{
  const state=await data('/api/session');assert.equal(state.needsSetup,true);assert.equal(state.authenticated,false);
- const html=await(await request('/')).text();assert.ok(html.includes('Herboclean | Orçamentos e agendamentos'));
+ const html=await(await request('/')).text();assert.ok(html.includes('Epic Clean | Orçamentos e agendamentos'));
  // Logos desta instalação consolidada são assets públicos; isolamento é testado na base universal.
  assert.equal((await request('/api/onboarding')).status,401);
  const created=await request('/api/setup',{password:'universal-admin-test'});assert.equal(created.status,200);cookie=created.headers.get('set-cookie').split(';')[0];csrf=(await created.json()).csrf;
  assert.equal((await data('/api/session')).needsCompanySetup,true);
  const initial=await data('/api/onboarding');
- assert.equal(initial.settings.services.length,10);for(const s of initial.settings.services)assert.equal(s.unit,['Tapete','Limpeza de carpete'].includes(s.name)?'m²':'un.');assert.ok(initial.settings.services.some(s=>s.name==='Poltronas'));assert.equal(initial.required,true);assert.equal(initial.settings.company.name,'');assert.equal(initial.settings.company.logo,'');assert.equal(initial.settings.company.location,'');assert.equal(initial.settings.company.intro,'');assert.equal(initial.settings.terms.rate6,3.49);assert.equal(initial.settings.terms.fixedFee,.49);assert.equal(initial.settings.terms.installments,3);assert.equal(initial.settings.services[0].name,'Limpeza de carpete');
+ assert.equal(initial.settings.services.length,10);for(const s of initial.settings.services)assert.equal(s.unit,['Tapete','Limpeza de carpete'].includes(s.name)?'m²':'un.');assert.ok(initial.settings.services.some(s=>s.name==='Poltronas'));assert.equal(initial.required,true);assert.equal(initial.settings.company.name,'Epic Clean');assert.equal(initial.settings.company.logo,'');assert.equal(initial.settings.company.location,'');assert.equal(initial.settings.company.intro,'');assert.equal(initial.settings.terms.rate6,3.49);assert.equal(initial.settings.terms.fixedFee,.49);assert.equal(initial.settings.terms.installments,3);assert.equal(initial.settings.services[0].name,'Limpeza de carpete');
  for(const [url,body,method] of [
   ['/api/settings'],['/api/proposals'],['/api/pdfs/anything'],['/api/draft'],['/api/google/status'],['/api/backup'],
   ['/api/settings',settings,'PUT'],['/api/import',{version:4,proposals:[]}],['/api/google/connect',{}],

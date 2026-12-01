@@ -1,4 +1,3 @@
-import {adoptHerboclean,adoptHbcPrefix,adoptHerboPrefix,adoptHerbocleanProfile} from './herboclean-installation.js';
 import express from 'express';
 import {IntegrationService} from './integration-service.js';
 import {GoogleAdsProvider,MetaAdsProvider} from './ad-spend-providers.js';
@@ -38,8 +37,8 @@ export function createApp(options={}){
   const origin=options.origin||'http://localhost:3000',production=options.production||false;
   if(production&&new URL(origin).protocol!=='https:')throw Error('APP_ORIGIN deve usar HTTPS em produção.');
   const repo=options.repo||new Repository(options.dataDir||path.join(root,'data'));
-  adoptHerboclean(repo);adoptHbcPrefix(repo);adoptHerboPrefix(repo);adoptHerbocleanProfile(repo,()=>{try{return 'data:image/jpeg;base64,'+fs.readFileSync(new URL('./seed/profile-gabriel.jpg',import.meta.url)).toString('base64')}catch{return null}});
   initializeInstallation(repo);
+  if(!completed(repo)){const draft=repo.config('companySetupDraft');if(draft&&!draft.company.name){draft.company.name='Epic Clean';draft.company.proposalPrefix='EPIC';repo.setConfig('companySetupDraft',draft)}}
   migrateServiceCatalog(repo);
   const tokenVault=vault(repo.dir,options.encryptionKey,production);
   const google=options.google||new GoogleIntegration(repo,tokenVault,options.googleConfig,options.fetcher);
@@ -60,9 +59,9 @@ export function createApp(options={}){
   app.use((req,res,next)=>largeBodies.some(([method,pattern])=>req.method===method&&pattern.test(req.path))?next():smallJson(req,res,next));
   // A Asaas chama esta rota sem sessão do navegador. O token próprio do webhook é validado no serviço.
   app.post('/api/webhooks/asaas',wrap(async(req,res)=>{await asaas.webhook(req.headers['asaas-access-token'],req.body);res.status(204).end();}));
-  app.get('/api/health',(req,res)=>res.json({status:'ok',product:'herboclean'}));
+  app.get('/api/health',(req,res)=>res.json({status:'ok',product:'epic-clean'}));
   // Política de Privacidade e Termos públicos (exigidos pela tela de consentimento do Google).
-  registerPublicPages(app,()=>repo.config('settings')?.company);
+  registerPublicPages(app,()=>repo.config('settings')?.company||repo.config('companySetupDraft')?.company);
   app.get('/api/session',(req,res)=>res.json({...sec.status(req),needsCompanySetup:!!req.session&&!completed(repo)}));
   app.post('/api/setup',sec.sameOrigin,wrap(sec.setup));app.post('/api/login',sec.sameOrigin,wrap(sec.login));
   app.use('/api',sec.requireAuth,sec.csrf,largeJson);app.post('/api/logout',sec.logout);
@@ -140,7 +139,7 @@ export function createApp(options={}){
   const indexHtml=fs.readFileSync(path.join(root,'public/index.html'),'utf8').replace(/(src|href)="([a-zA-Z0-9_.-]+\.(?:js|css))"/g,`$1="v/${assetVersion}/$2"`);
   app.get('/',(req,res)=>res.set('Cache-Control','no-cache').type('html').send(indexHtml));
   // PWA: o manifesto sai pelo Express (fora de public/) para ter o tipo certo também atrás do CDN da Hostinger.
-  const manifest=JSON.stringify({name:'Herboclean · Orçamentos',short_name:'Herboclean',description:'Orçamentos, agenda e financeiro da Herboclean.',lang:'pt-BR',start_url:'/',scope:'/',display:'standalone',orientation:'portrait',background_color:'#06261f',theme_color:'#044c3a',icons:[{src:'/assets/app-icon-192.png',sizes:'192x192',type:'image/png',purpose:'any'},{src:'/assets/app-icon-512.png',sizes:'512x512',type:'image/png',purpose:'any'},{src:'/assets/app-icon-512.png',sizes:'512x512',type:'image/png',purpose:'maskable'}]});
+  const manifest=JSON.stringify({name:'Epic Clean · Orçamentos',short_name:'Epic Clean',description:'Orçamentos, agenda e financeiro da Epic Clean.',lang:'pt-BR',start_url:'/',scope:'/',display:'standalone',orientation:'portrait',background_color:'#06261f',theme_color:'#044c3a',icons:[{src:'/assets/product-icon.svg',sizes:'any',type:'image/svg+xml',purpose:'any'}]});
   app.get('/manifest.webmanifest',(req,res)=>res.set('Cache-Control','no-cache').type('application/manifest+json').send(manifest));
   // O service worker precisa ficar na raiz (escopo /) e sem a versão no caminho.
   app.get('/sw.js',(req,res)=>res.set({'Cache-Control':'no-cache','Service-Worker-Allowed':'/'}).type('application/javascript').sendFile(path.join(root,'public/sw.js')));
