@@ -10,8 +10,8 @@ let system;
 try {
   system=createApp({dataDir:dir});
   const repo=system.repo,draft=repo.config('companySetupDraft');
-  assert.equal(draft.company.name,'Epic Clean');
-  assert.equal(draft.company.proposalPrefix,'EPIC');
+  assert.equal(draft.company.name,'');
+  assert.equal(draft.company.proposalPrefix,'ORC');
   for(const field of ['phone','email','location','logo'])assert.equal(draft.company[field],'');
   assert.equal(repo.config('adminPassword'),null);
   assert.equal(repo.config('user-profile'),null);

@@ -21,7 +21,7 @@ async function start(){
 async function stop(){await new Promise(resolve=>server.close(resolve));system.repo.close();server=null;system=null;}
 async function request(url,{body,headers={},method=body?'POST':'GET'}={}){
   return new Promise((resolve,reject)=>{
-    const req=http.request(base+url,{method,headers:{Host:host,Origin:origin,'Content-Type':'application/json',...headers}},res=>{
+    const req=http.request(base+url,{method,headers:{Host:host,Origin:origin,'X-Forwarded-Proto':'https','Content-Type':'application/json',...headers}},res=>{
       const chunks=[];res.on('data',chunk=>chunks.push(chunk));res.on('error',reject);
       res.on('end',()=>resolve(new Response(Buffer.concat(chunks),{status:res.statusCode,headers:Object.fromEntries(Object.entries(res.headers).map(([name,value])=>[name,Array.isArray(value)?value.join(', '):value]))})));
     });
@@ -31,6 +31,10 @@ async function request(url,{body,headers={},method=body?'POST':'GET'}={}){
 try{
   assert.throws(()=>createApp({...options,origin:'http://epic.example'}),/HTTPS/);
   await start();
+  const insecure=await request('/?first=1',{headers:{'X-Forwarded-Proto':'http'}});
+  assert.equal(insecure.status,308);
+  assert.equal(insecure.headers.get('location'),origin+'/?first=1');
+  assert.equal((await request('/api/setup',{body:{password:'never-over-http'},headers:{'X-Forwarded-Proto':'http'}})).status,403);
   assert.equal((await(await request('/api/session')).json()).needsSetup,true);
   assert.equal((await request('/api/onboarding')).status,401);
   const passwords=['pj-first-admin-01','pj-first-admin-02'];
@@ -70,7 +74,7 @@ try{
   assert.equal(status.needsSetup,false);
   assert.equal(status.needsCompanySetup,true);
   const onboarding=await(await request('/api/onboarding',{headers:{Cookie:cookie}})).json();
-  assert.equal(onboarding.settings.company.name,'Epic Clean');
+  assert.equal(onboarding.settings.company.name,'');
   assert.equal((await request('/api/logout',{body:{},headers:{Cookie:cookie}})).status,403);
   assert.equal((await request('/api/logout',{body:{},headers:{Cookie:cookie,'X-CSRF-Token':session.csrf}})).status,200);
   assert.equal((await request('/api/onboarding',{headers:{Cookie:cookie}})).status,401);

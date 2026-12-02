@@ -95,7 +95,7 @@ const prod=createApp({origin:prodOrigin,production:true,dataDir:prodDir,encrypti
 const prodServer=prod.app.listen(3601,'127.0.0.1');await new Promise(r=>prodServer.once('listening',r));
 try{
   prod.repo.setConfig('adminPassword',await passwordHash('producao-senha-correta'));
-  const login=(ip,password='senha-errada')=>fetch('http://localhost:3601/api/login',{method:'POST',headers:{Origin:prodOrigin,'Content-Type':'application/json','X-Forwarded-For':ip},body:JSON.stringify({password})});
+  const login=(ip,password='senha-errada')=>fetch('http://localhost:3601/api/login',{method:'POST',headers:{Origin:prodOrigin,'Content-Type':'application/json','X-Forwarded-For':ip,'X-Forwarded-Proto':'https'},body:JSON.stringify({password})});
   const first=await login('203.0.113.1');assert.equal(first.status,401);assert.equal(first.headers.get('strict-transport-security'),'max-age=15552000');
   for(let i=0;i<7;i++)assert.equal((await login('203.0.113.1')).status,401);
   assert.equal((await login('203.0.113.1')).status,429);assert.equal((await login('203.0.113.2')).status,401);assert.equal((await login('203.0.113.3','producao-senha-correta')).status,200);

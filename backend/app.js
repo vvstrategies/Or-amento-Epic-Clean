@@ -34,11 +34,17 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const publicPDF=({storageKey,...pdf})=>pdf;
 const wrap=fn=>(req,res,next)=>Promise.resolve().then(()=>fn(req,res)).catch(next);
 export function createApp(options={}){
-  const origin=options.origin||'http://localhost:3000',production=options.production||false;
+  const origin=new URL(options.origin||'http://localhost:3000').origin,production=options.production||false;
   if(production&&new URL(origin).protocol!=='https:')throw Error('APP_ORIGIN deve usar HTTPS em produção.');
   const repo=options.repo||new Repository(options.dataDir||path.join(root,'data'));
   initializeInstallation(repo);
-  if(!completed(repo)){const draft=repo.config('companySetupDraft');if(draft&&!draft.company.name){draft.company.name='Epic Clean';draft.company.proposalPrefix='EPIC';repo.setConfig('companySetupDraft',draft)}}
+  // Only reset an unused installation, never an already configured business.
+  if(!completed(repo)&&!repo.config('adminPassword')&&!repo.list().length&&!repo.config('blank-installation-v1')){
+    repo.transaction(()=>{
+      repo.setConfig('companySetupDraft',{company:globalThis.UniversalCompany.defaults(),terms:modelo.terms(),services:globalThis.UniversalCompany.defaultServices()});
+      repo.setConfig('blank-installation-v1',true);
+    });
+  }
   migrateServiceCatalog(repo);
   const tokenVault=vault(repo.dir,options.encryptionKey,production);
   const google=options.google||new GoogleIntegration(repo,tokenVault,options.googleConfig,options.fetcher);
@@ -139,7 +145,7 @@ export function createApp(options={}){
   const indexHtml=fs.readFileSync(path.join(root,'public/index.html'),'utf8').replace(/(src|href)="([a-zA-Z0-9_.-]+\.(?:js|css))"/g,`$1="v/${assetVersion}/$2"`);
   app.get('/',(req,res)=>res.set('Cache-Control','no-cache').type('html').send(indexHtml));
   // PWA: o manifesto sai pelo Express (fora de public/) para ter o tipo certo também atrás do CDN da Hostinger.
-  const manifest=JSON.stringify({name:'Epic Clean · Orçamentos',short_name:'Epic Clean',description:'Orçamentos, agenda e financeiro da Epic Clean.',lang:'pt-BR',start_url:'/',scope:'/',display:'standalone',orientation:'portrait',background_color:'#06261f',theme_color:'#044c3a',icons:[{src:'/assets/product-icon.svg',sizes:'any',type:'image/svg+xml',purpose:'any'}]});
+  const manifest=JSON.stringify({name:'Orçamentos',short_name:'Orçamentos',description:'Orçamentos, agenda e financeiro.',lang:'pt-BR',start_url:'/',scope:'/',display:'standalone',orientation:'portrait',background_color:'#f8fafc',theme_color:'#334155',icons:[{src:'/assets/product-icon.svg',sizes:'any',type:'image/svg+xml',purpose:'any'}]});
   app.get('/manifest.webmanifest',(req,res)=>res.set('Cache-Control','no-cache').type('application/manifest+json').send(manifest));
   // O service worker precisa ficar na raiz (escopo /) e sem a versão no caminho.
   app.get('/sw.js',(req,res)=>res.set({'Cache-Control':'no-cache','Service-Worker-Allowed':'/'}).type('application/javascript').sendFile(path.join(root,'public/sw.js')));
