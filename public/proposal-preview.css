@@ -107,3 +107,16 @@
 
 /* Preserve the uploaded logo alpha channel, without a generated white plate. */
 .pp .pp-logo.plate{background:transparent;padding:0;border-radius:0}
+/* Epic Clean: inverted proposal palette, keeping payment cards light. */
+.sheet.pp{background:linear-gradient(150deg,var(--pp-page-light),var(--pp-brand) 45%,var(--pp-page-deep));color:var(--pp-ink)}
+.pp .pp-hero,.pp .pp-invest,.pp .pp-name{color:var(--pp-brand)}
+.pp .pp-hero .pp-cap,.pp .pp-date,.pp .pp-invest .pp-cap,.pp .pp-invest span:not(.pp-cap){color:var(--pp-brand)}
+.pp .pp-hero .pp-cap,.pp .pp-invest .pp-cap{opacity:.66}
+.pp .pp-pill{background:color-mix(in srgb,var(--pp-brand) 12%,transparent);border-color:color-mix(in srgb,var(--pp-brand) 22%,transparent)}
+.pp .pp-intro{color:var(--pp-ink)}
+.pp .pp-scope,.pp-m .pp-item{background:var(--pp-brand)}
+.pp .pp-card{background:#fff;border-color:#dde5e1;color:#17202e}
+.pp .pp-card.pix{background:linear-gradient(160deg,#f2f8de,#fff);border-color:#c3e477}
+.pp .pp-card .pp-cap,.pp .pp-card small{color:#64748b}
+.pp .pp-card.pix strong,.pp .pp-card.pix small{color:#044c3a}
+.pp .pp-card.pix .pp-ic{border-color:#c3e477}

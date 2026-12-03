@@ -10,10 +10,9 @@ const PIX_PATH='M5.283 18.36a3.505 3.505 0 0 0 2.493-1.032l3.6-3.6a.684.684 0 0 
 const PIX_COLOR='#32BCAD';
 // Cores derivadas da identidade (para a Herboclean: #0f6d55 → #044c3a → #022b21).
 function palette(company){
-  const U=root.UniversalCompany,c=U.normalize(company),green=c.primaryColor,lime=c.accentColor;
+  const U=root.UniversalCompany,c=U.normalize(company),brand=c.primaryColor,lime=c.accentColor;
   const lift=hex=>'#'+[1,3,5].map(i=>Math.min(255,Math.round(parseInt(hex.slice(i,i+2),16)*1.3+10)).toString(16).padStart(2,'0')).join('');
-  return {green,lime,light:lift(green),deep:U.mix(green,'#000000',.43),limeSoft:U.mix(lime,'#ffffff',.85),limeBorder:U.mix(lime,'#ffffff',.45),
-    ink:'#17202e',muted:'#64748b',line:'#e2e9e5',gray:'#f3f7f4',gray2:'#f7faf8',iconGray:'#eef2f0'};
+  return {brand,pageLight:lift(brand),pageDeep:U.mix(brand,'#000000',.43),green:'#ffffff',lime,light:'#ffffff',deep:U.mix(brand,'#ffffff',.92),limeSoft:'#f2f8de',limeBorder:'#c3e477',ink:'#f7faf8',muted:'#bed4cb',line:U.mix(brand,'#ffffff',.3),gray:U.mix(brand,'#000000',.08),gray2:U.mix(brand,'#000000',.18),iconGray:U.mix(brand,'#ffffff',.15)};
 }
 root.EcoProposalPalette=palette;
 root.EcoPixPath=PIX_PATH;
@@ -77,7 +76,7 @@ function kit(doc,q,W,H){
   }
   function logoAt(x,y,w,h,{center=false}={}){
     const c=q.company;
-    if(!c.logo){line(c.name||root.UniversalCompany.initials(c.name),center?x+w/2:x,y+h/2-9,15,true,'#ffffff',{center,max:w});return}
+    if(!c.logo){line(c.name||root.UniversalCompany.initials(c.name),center?x+w/2:x,y+h/2-9,15,true,P.brand,{center,max:w});return}
     doc.image(c.logo,x,y,{fit:[w,h],align:center?'center':'left',valign:'center'});
   }
   // Fotos: sempre inteiras e proporcionais (equivalente a object-fit: contain), centralizadas sobre fundo neutro.
@@ -103,6 +102,7 @@ function pager(doc,K,W,H,size,{first,next,footer,bottom}){
   state.newPage=()=>{
     if(state.page&&!buffered)footer(state.page,0);
     doc.addPage({size,margin:0});state.page++;
+    doc.save().rect(0,0,W,H).fill(K.linear(0,0,W,H,150,[[0,K.P.pageLight],[.45,K.P.brand],[1,K.P.pageDeep]])).restore();
     state.y=state.page===1?first():next();
   };
   state.ensure=h=>{if(state.y+h>bottom())state.newPage()};
@@ -157,16 +157,16 @@ root.EcoRenderPDF=function(doc,q){
     K.logoAt(X,padT,logoW,logoH);
     tagLines.forEach((s,i)=>K.caps(s,X,padT+logoH+9+i*11,S.cap,P.lime));
     let ry=padT+Math.max(0,(Math.max(leftH,rightH)-rightH)/2);
-    K.caps('PROPOSTA COMERCIAL',W-X,ry,S.cap,'#ffffff',{right:true,opacity:.62});ry+=14.5;
+    K.caps('PROPOSTA COMERCIAL',W-X,ry,S.cap,P.brand,{right:true,opacity:.62});ry+=14.5;
     const pw=K.widthOf(q.number,S.body,true)+20;
-    K.fillShape(()=>doc.roundedRect(W-X-pw,ry,pw,21,10.5),'#ffffff',.12);K.strokeShape(()=>doc.roundedRect(W-X-pw,ry,pw,21,10.5),'#ffffff',.6,.22);
-    K.line(q.number,W-X-10,ry+5.5,S.body,true,'#ffffff',{right:true});ry+=28;
-    K.line('Emitida em '+date(q.date),W-X,ry,S.body,false,'#ffffff',{right:true,opacity:.82});
+    K.fillShape(()=>doc.roundedRect(W-X-pw,ry,pw,21,10.5),P.brand,.12);K.strokeShape(()=>doc.roundedRect(W-X-pw,ry,pw,21,10.5),P.brand,.6,.22);
+    K.line(q.number,W-X-10,ry+5.5,S.body,true,P.brand,{right:true});ry+=28;
+    K.line('Emitida em '+date(q.date),W-X,ry,S.body,false,P.brand,{right:true,opacity:.82});
     return h+18;
   }
   function next(){
     const h=46;K.band(h,18);K.logoAt(X,13,c.logo?110:230,20);
-    K.line(q.number+' · emitida em '+date(q.date),W-X,18,S.cap+.5,false,'#ffffff',{right:true,opacity:.8});
+    K.line(q.number+' · emitida em '+date(q.date),W-X,18,S.cap+.5,false,P.brand,{right:true,opacity:.8});
     return h+20;
   }
   const pg=pager(doc,K,W,H,'A4',{first,next,footer,bottom:()=>BOTTOM});
@@ -280,24 +280,24 @@ root.EcoRenderPDF=function(doc,q){
   {
     const h=64,draw=()=>doc.roundedRect(X,y,CW,h,18);
     draw();doc.fill(K.linear(X,y,CW,h,135,[[0,P.light],[.5,P.green],[1,P.deep]]));K.glow(draw,X+CW*.9,y,CW*.4,.28);
-    K.caps('INVESTIMENTO TOTAL',X+21,y+19,S.cap,'#ffffff',{opacity:.66});
-    K.line(D.cardLine,X+21,y+33,S.body,false,'#ffffff',{opacity:.9});
-    K.line(money(t.total),X+CW-21,y+17,S.total,true,'#ffffff',{right:true});
+    K.caps('INVESTIMENTO TOTAL',X+21,y+19,S.cap,P.brand,{opacity:.66});
+    K.line(D.cardLine,X+21,y+33,S.body,false,P.brand,{opacity:.9});
+    K.line(money(t.total),X+CW-21,y+17,S.total,true,P.brand,{right:true});
     y+=h+10;
   }
   {
     const bw=(CW-10)/2,h=82;
     const card=(x,pix)=>{
       const draw=()=>doc.roundedRect(x,y,bw,h,15);
-      if(pix){draw();doc.fill(K.linear(x,y,bw,h,160,[[0,P.limeSoft],[1,'#ffffff']]));K.strokeShape(draw,P.limeBorder,.9)}
-      else{K.fillShape(draw,'#ffffff');K.strokeShape(draw,P.line,.9)}
+      if(pix){draw();doc.fill(K.linear(x,y,bw,h,160,[[0,'#f2f8de'],[1,'#ffffff']]));K.strokeShape(draw,'#c3e477',.9)}
+      else{K.fillShape(draw,'#ffffff');K.strokeShape(draw,'#dde5e1',.9)}
       const ix=x+15,iy=y+15;
-      K.fillShape(()=>doc.roundedRect(ix,iy,33,33,9),pix?'#ffffff':P.iconGray);
-      if(pix){K.strokeShape(()=>doc.roundedRect(ix,iy,33,33,9),P.limeBorder,.6);K.pixIcon(ix+7.5,iy+7.5,18)}else K.cardIcon(ix+8,iy+8,17);
+      K.fillShape(()=>doc.roundedRect(ix,iy,33,33,9),pix?'#ffffff':'#eef2f0');
+      if(pix){K.strokeShape(()=>doc.roundedRect(ix,iy,33,33,9),'#c3e477',.6);K.pixIcon(ix+7.5,iy+7.5,18)}else K.cardIcon(ix+8,iy+8,17);
       const tx=ix+33+12,tw=bw-(tx-x)-12;
-      K.caps(pix?'VALOR NO PIX':'CARTÃO DE CRÉDITO',tx,y+17,S.cap,P.muted);
-      K.line(pix?money(t.pix):D.cardValue,tx,y+30,S.value,true,pix?P.green:P.ink,{max:tw});
-      K.line(pix?D.pixSub:D.cardSub,tx,y+56,S.body,false,pix?P.green:P.muted,{max:tw});
+      K.caps(pix?'VALOR NO PIX':'CARTÃO DE CRÉDITO',tx,y+17,S.cap,'#64748b');
+      K.line(pix?money(t.pix):D.cardValue,tx,y+30,S.value,true,pix?'#044c3a':'#17202e',{max:tw});
+      K.line(pix?D.pixSub:D.cardSub,tx,y+56,S.body,false,pix?'#044c3a':'#64748b',{max:tw});
     };
     card(X,true);card(X+bw+10,false);y+=h+18;
   }
@@ -362,14 +362,14 @@ root.EcoRenderMobilePDF=function(doc,q){
     K.logoAt((W-210)/2,y,210,logoH,{center:true});y+=logoH+10;
     tag.forEach(s=>{K.caps(s,W/2,y,S.cap,P.lime,{center:true});y+=14});
     y+=tag.length?6:0;y+=10;
-    K.caps('PROPOSTA COMERCIAL',W/2,y,S.cap,'#ffffff',{center:true,opacity:.62});y+=S.cap+8;
+    K.caps('PROPOSTA COMERCIAL',W/2,y,S.cap,P.brand,{center:true,opacity:.62});y+=S.cap+8;
     const pw=Math.min(CW,K.widthOf(q.number,S.body,true)+26),px=(W-pw)/2;
-    K.fillShape(()=>doc.roundedRect(px,y,pw,24,12),'#ffffff',.12);K.strokeShape(()=>doc.roundedRect(px,y,pw,24,12),'#ffffff',.6,.22);
-    K.line(q.number,W/2,y+6,S.body,true,'#ffffff',{center:true,max:CW-26});y+=34;
-    K.line('Emitida em '+date(q.date),W/2,y,S.body,false,'#ffffff',{center:true,opacity:.82});
+    K.fillShape(()=>doc.roundedRect(px,y,pw,24,12),P.brand,.12);K.strokeShape(()=>doc.roundedRect(px,y,pw,24,12),P.brand,.6,.22);
+    K.line(q.number,W/2,y+6,S.body,true,P.brand,{center:true,max:CW-26});y+=34;
+    K.line('Emitida em '+date(q.date),W/2,y,S.body,false,P.brand,{center:true,opacity:.82});
     return h+20;
   }
-  function next(){const h=48;K.band(h,20);K.logoAt(X,14,c.logo?110:200,20);K.line(q.number,W-X,18,S.cap,false,'#ffffff',{right:true,opacity:.8});return h+18}
+  function next(){const h=48;K.band(h,20);K.logoAt(X,14,c.logo?110:200,20);K.line(q.number,W-X,18,S.cap,false,P.brand,{right:true,opacity:.8});return h+18}
   const pg=pager(doc,K,W,H,[W,H],{first,next,footer,bottom:()=>BOTTOM});
   let y;const sync=()=>{y=pg.y},push=()=>{pg.y=y},ensure=h=>{push();pg.ensure(h);sync()};
   function flow(value,x,width,size,ink){const lh=K.measure('Ag',width,size);for(const s of K.wrap(value,width,size)){ensure(lh);if(s)K.line(s,x,y,size,false,ink);y+=lh}}
@@ -423,7 +423,7 @@ root.EcoRenderMobilePDF=function(doc,q){
       if(head+rest*lh+footH<=avail){n=rest;last=true}
       else{n=Math.floor((avail-head-pad)/lh);last=false;if(n<Math.min(rest,2)){push();pg.newPage();sync();continue}}
       const top=y,h=head+n*lh+(last?footH:pad),draw=()=>doc.roundedRect(X,top,CW,h,18);
-      K.fillShape(draw,'#ffffff');
+      K.fillShape(draw,P.brand);
       let iy=top;
       if(first){
         if(hero){doc.save();K.shape(X,top,CW,hero,{tl:18,tr:18}).clip();doc.rect(X,top,CW,hero).fill(P.gray);K.fitImage(photos[0],X,top,CW,hero);doc.restore();doc.fillColor(P.ink,1)}
@@ -446,22 +446,22 @@ root.EcoRenderMobilePDF=function(doc,q){
   {
     const h=118;ensure(h+12+96);const draw=()=>doc.roundedRect(X,y,CW,h,22);
     draw();doc.fill(K.linear(X,y,CW,h,135,[[0,P.light],[.5,P.green],[1,P.deep]]));K.glow(draw,X+CW*.9,y,CW*.55,.28);
-    K.caps('INVESTIMENTO TOTAL',X+22,y+22,S.cap,'#ffffff',{opacity:.66});
-    K.line(money(t.total),X+22,y+40,S.total,true,'#ffffff',{max:CW-44});
-    K.line(D.cardLine,X+22,y+86,S.body,false,'#ffffff',{opacity:.9,max:CW-44});
+    K.caps('INVESTIMENTO TOTAL',X+22,y+22,S.cap,P.brand,{opacity:.66});
+    K.line(money(t.total),X+22,y+40,S.total,true,P.brand,{max:CW-44});
+    K.line(D.cardLine,X+22,y+86,S.body,false,P.brand,{opacity:.9,max:CW-44});
     y+=h+12;
   }
   const payCard=pix=>{
     const h=96;ensure(h);const draw=()=>doc.roundedRect(X,y,CW,h,18);
-    if(pix){draw();doc.fill(K.linear(X,y,CW,h,160,[[0,P.limeSoft],[1,'#ffffff']]));K.strokeShape(draw,P.limeBorder,.9)}
-    else{K.fillShape(draw,'#ffffff');K.strokeShape(draw,P.line,.9)}
+    if(pix){draw();doc.fill(K.linear(X,y,CW,h,160,[[0,'#f2f8de'],[1,'#ffffff']]));K.strokeShape(draw,'#c3e477',.9)}
+    else{K.fillShape(draw,'#ffffff');K.strokeShape(draw,'#dde5e1',.9)}
     const ix=X+18,iy=y+(h-42)/2;
-    K.fillShape(()=>doc.roundedRect(ix,iy,42,42,12),pix?'#ffffff':P.iconGray);
-    if(pix){K.strokeShape(()=>doc.roundedRect(ix,iy,42,42,12),P.limeBorder,.6);K.pixIcon(ix+10,iy+10,22)}else K.cardIcon(ix+10,iy+10,22);
+    K.fillShape(()=>doc.roundedRect(ix,iy,42,42,12),pix?'#ffffff':'#eef2f0');
+    if(pix){K.strokeShape(()=>doc.roundedRect(ix,iy,42,42,12),'#c3e477',.6);K.pixIcon(ix+10,iy+10,22)}else K.cardIcon(ix+10,iy+10,22);
     const tx=ix+42+14,tw=CW-(tx-X)-16;
-    K.caps(pix?'VALOR NO PIX':'CARTÃO DE CRÉDITO',tx,y+20,S.cap,P.muted);
-    K.line(pix?money(t.pix):D.cardValue,tx,y+35,S.value,true,pix?P.green:P.ink,{max:tw});
-    K.line(pix?D.pixSub:D.cardSub,tx,y+66,S.body,false,pix?P.green:P.muted,{max:tw});
+    K.caps(pix?'VALOR NO PIX':'CARTÃO DE CRÉDITO',tx,y+20,S.cap,'#64748b');
+    K.line(pix?money(t.pix):D.cardValue,tx,y+35,S.value,true,pix?'#044c3a':'#17202e',{max:tw});
+    K.line(pix?D.pixSub:D.cardSub,tx,y+66,S.body,false,pix?'#044c3a':'#64748b',{max:tw});
     y+=h+12;
   };
   payCard(true);payCard(false);y+=8;
