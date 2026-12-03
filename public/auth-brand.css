@@ -33,3 +33,16 @@
 .auth-screen .auth-brand .auth-tag{color:#fff!important}
 .auth-screen .auth-brand li{color:#cbd5e1}
 @media (max-width:860px){.auth-screen:not([hidden]):has(#auth-form:not([hidden])){align-content:start}.auth-screen:not([hidden]):has(#auth-form:not([hidden])) .auth-card{margin:-40px auto 24px!important}}
+
+/* Public company identity remains available after the session expires. */
+.auth-screen{--auth-primary:#00563f;--auth-accent:#d8ad00}
+.auth-screen .auth-brand{background:radial-gradient(ellipse at 10% 5%,color-mix(in srgb,var(--auth-accent) 22%,transparent),transparent 65%),linear-gradient(150deg,var(--auth-primary),color-mix(in srgb,var(--auth-primary) 65%,#000));color:#fff}
+.auth-screen .auth-brand::after{border-color:color-mix(in srgb,var(--auth-accent) 25%,transparent);box-shadow:0 0 0 60px color-mix(in srgb,var(--auth-accent) 5%,transparent)}
+.auth-screen .auth-points li::before{background:var(--auth-accent);box-shadow:none}
+.auth-screen:not([hidden]):has(#auth-form:not([hidden])){background:color-mix(in srgb,var(--auth-primary) 6%,white)}
+.auth-screen:not([hidden]):has(#auth-form:not([hidden])) h1,.auth-screen:not([hidden]):has(#auth-form:not([hidden])) label{color:var(--auth-primary)}
+.auth-screen:not([hidden]):has(#auth-form:not([hidden])) input:focus{outline-color:var(--auth-primary)}
+.auth-screen:not([hidden]):has(#auth-form:not([hidden])) button.primary{background:linear-gradient(135deg,var(--auth-primary),color-mix(in srgb,var(--auth-primary) 75%,#000));box-shadow:0 12px 24px -14px var(--auth-primary);color:white}
+.auth-screen.has-company-brand .auth-logo{width:260px;height:180px;object-fit:contain;background:transparent}
+.auth-screen.has-company-brand .auth-card img.auth-icon{width:160px!important;height:90px!important;padding:0;border-radius:0;background:transparent}
+@media(max-width:860px){.auth-screen.has-company-brand .auth-logo{width:180px;height:105px}.auth-screen .auth-brand{padding-bottom:65px}}

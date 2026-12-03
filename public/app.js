@@ -42,7 +42,7 @@
     try{t=M.totals(q)}catch(error){$('#fee-summary').textContent=error.message;$('#proposal').innerHTML=`<div class="sheet doc-body">${esc(error.message)}</div>`;return}
     // Mesmo layout do PDF (public/pdf-renderer.js); cores vêm de EcoProposalPalette.
     const c=q.company,p=EcoProposalPalette(c),validUntil=new Date(q.date+'T12:00:00');validUntil.setDate(validUntil.getDate()+q.terms.validity);
-    const vars=`--pp-green:${p.green};--pp-light:${p.light};--pp-deep:${p.deep};--pp-lime:${p.lime};--pp-lime-soft:${p.limeSoft};--pp-lime-border:${p.limeBorder};--pp-brand:${p.brand};--pp-page-light:${p.pageLight};--pp-page-deep:${p.pageDeep};--pp-ink:${p.ink};--pp-muted:${p.muted};--pp-line:${p.line};--pp-gray:${p.gray};--pp-gray2:${p.gray2}`;
+    const vars=`--pp-green:${p.green};--pp-light:${p.light};--pp-deep:${p.deep};--pp-lime:${p.lime};--pp-lime-soft:${p.limeSoft};--pp-lime-border:${p.limeBorder}`;
     const logo=c.logo?`<span class="pp-logo ${c.logoBackground==='light'?'plate':''}"><img src="${c.logo}" alt="${esc(c.name)}"></span>`:`<span class="pp-name">${esc(c.name||UniversalCompany.initials(c.name))}</span>`;
     const cardLine=t.count>1?`no cartão em até ${t.count}x sem juros`:'no cartão em 1x';
     const cardSub=(t.count>1?'Sem juros':'Pagamento em 1x')+' · total '+money(t.total);
@@ -179,7 +179,7 @@
   function renderMobile(t){
     // Mesmo layout do PDF para celular (EcoRenderMobilePDF).
     const c=q.company,p=EcoProposalPalette(c),validUntil=new Date(q.date+'T12:00:00');validUntil.setDate(validUntil.getDate()+q.terms.validity);
-    const vars=`--pp-green:${p.green};--pp-light:${p.light};--pp-deep:${p.deep};--pp-lime:${p.lime};--pp-lime-soft:${p.limeSoft};--pp-lime-border:${p.limeBorder};--pp-brand:${p.brand};--pp-page-light:${p.pageLight};--pp-page-deep:${p.pageDeep};--pp-ink:${p.ink};--pp-muted:${p.muted};--pp-line:${p.line};--pp-gray:${p.gray};--pp-gray2:${p.gray2}`;
+    const vars=`--pp-green:${p.green};--pp-light:${p.light};--pp-deep:${p.deep};--pp-lime:${p.lime};--pp-lime-soft:${p.limeSoft};--pp-lime-border:${p.limeBorder}`;
     const client=[['CLIENTE',q.client||'Nome do cliente','name'],['ENDEREÇO DO ATENDIMENTO',q.address||'Endereço do atendimento',''],['TELEFONE',q.clientContact,''],...M.corporateDetails(q).map(([label,value])=>[label,value,'corporate'])].filter(x=>String(x[1]||'').trim());
     const benefits=c.benefits.split('\n').map(x=>x.trim()).filter(Boolean);
     $('#proposal-mobile').innerHTML=`<div class="mobile-sheet"><div class="mscr pp pp-m" style="${UniversalBrand.style(c)};${vars}">`

@@ -77,6 +77,11 @@ export function createApp(options={}){
     if(brandIconCache?.key!==key){const image=await trimLogo(logo);image.contain({w:192,h:192});brandIconCache={key,bytes:await image.getBuffer('image/png')}}
     res.set({'Cache-Control':'no-cache',ETag:'"'+key+'"'}).type('png').send(brandIconCache.bytes);
   }));
+  // Only public identity fields are exposed before authentication.
+  app.get('/api/brand',(req,res)=>{
+    const c=globalThis.UniversalCompany.normalize(repo.config('settings')?.company||{});
+    res.set('Cache-Control','no-store').json({name:c.name,primaryColor:c.primaryColor,accentColor:c.accentColor,logoUrl:c.logo?'/brand-icon.png':null});
+  });
   app.get('/api/session',(req,res)=>res.json({...sec.status(req),needsCompanySetup:!!req.session&&!completed(repo)}));
   app.post('/api/setup',sec.sameOrigin,wrap(sec.setup));app.post('/api/login',sec.sameOrigin,wrap(sec.login));
   app.use('/api',sec.requireAuth,sec.csrf,largeJson);app.post('/api/logout',sec.logout);

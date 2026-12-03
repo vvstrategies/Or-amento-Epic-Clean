@@ -23,7 +23,17 @@
     form.onsubmit=async e=>{e.preventDefault();const button=e.target.querySelector('button');button.disabled=true;try{const data=await api(setup?'/api/setup':'/api/login',{method:'POST',body:JSON.stringify({password:input.value})});csrf=data.csrf;input.value='';await boot()}catch(error){document.getElementById('auth-error').textContent=error.message}finally{button.disabled=false}};
   }
   root.EcoAuth={online,ready,api,editCompany:async()=>{const settings=await api('/api/settings');lock();document.getElementById('auth-form').hidden=true;await UniversalOnboarding.show(settings,true,false,()=>location.reload(),()=>{document.getElementById('company-onboarding')?.remove();unlock(settings)})}};
+  async function loadBrand(){
+    try{
+      const response=await fetch('/api/brand');if(!response.ok)return;
+      const brand=await response.json();
+      for(const [key,value] of [['--auth-primary',brand.primaryColor],['--auth-accent',brand.accentColor]])if(/^#[0-9a-f]{6}$/i.test(value))screen.style.setProperty(key,value);
+      if(brand.logoUrl){screen.classList.add('has-company-brand');screen.querySelectorAll('.auth-logo,.auth-icon').forEach(img=>{img.src=brand.logoUrl;img.alt=brand.name||''})}
+      if(brand.name){screen.dataset.brandName=brand.name;document.title=brand.name+' | Acesso'}
+    }catch{}
+  }
   lock();
+  if(online)loadBrand();
   if(!online){document.getElementById('auth-title').textContent='Abra o servidor local';document.getElementById('auth-note').textContent='Execute start.bat nesta pasta e acesse http://localhost:3000. O cadastro e a senha são protegidos pelo servidor.';document.getElementById('auth-password').parentElement.hidden=true;document.querySelector('#auth-form button').hidden=true;return}
   api('/api/session').then(async data=>{csrf=data.csrf;if(data.authenticated)await boot();else show(data.needsSetup)}).catch(error=>document.getElementById('auth-error').textContent=error.message);
 })(globalThis);
