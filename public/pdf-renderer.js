@@ -78,10 +78,6 @@ function kit(doc,q,W,H){
   function logoAt(x,y,w,h,{center=false}={}){
     const c=q.company;
     if(!c.logo){line(c.name||root.UniversalCompany.initials(c.name),center?x+w/2:x,y+h/2-9,15,true,'#ffffff',{center,max:w});return}
-    if(c.logoBackground==='light'){
-      // Logo feito para fundo claro: recebe uma plaquinha branca sobre o verde.
-      const pad=6;fillShape(()=>doc.roundedRect(x-pad,y-pad,w+pad*2,h+pad*2,9),'#ffffff');
-    }
     doc.image(c.logo,x,y,{fit:[w,h],align:center?'center':'left',valign:'center'});
   }
   // Fotos: sempre inteiras e proporcionais (equivalente a object-fit: contain), centralizadas sobre fundo neutro.
@@ -153,7 +149,7 @@ root.EcoRenderPDF=function(doc,q){
     else{K.line(D.footLeft,X,y-1,S.cap,false,P.muted,{max:CW});K.line(right,W-X,y+10,S.cap,false,P.muted,{right:true,max:CW})}
   }
   function first(){
-    const padT=22.5,padB=25.5,logoW=165,logoH=36;
+    const padT=22.5,padB=25.5,logoW=165,logoH=c.logo&&doc.openImage(c.logo).width/doc.openImage(c.logo).height<3?64:36;
     const tagLines=c.tagline?K.wrap(c.tagline.toUpperCase(),CW-200,S.cap,true):[];
     const leftH=logoH+(tagLines.length?9+tagLines.length*11:0),rightH=7.5+7+21+7+11;
     const h=padT+Math.max(leftH,rightH)+padB;
@@ -359,7 +355,7 @@ root.EcoRenderMobilePDF=function(doc,q){
     [c.location,D.footRight.join(' · ')].filter(Boolean).forEach((v,i)=>K.line(v,X,y+14+i*14,S.cap,false,P.muted,{max:CW}));
   }
   function first(){
-    const padT=26,logoH=44;let y=padT;
+    const padT=26,logoH=c.logo&&doc.openImage(c.logo).width/doc.openImage(c.logo).height<3?80:44;let y=padT;
     const tag=c.tagline?K.wrap(c.tagline.toUpperCase(),CW-20,S.cap,true):[];
     const h=padT+logoH+(tag.length?10+tag.length*14:0)+16+S.cap+8+24+10+S.body+26;
     K.band(h,28);

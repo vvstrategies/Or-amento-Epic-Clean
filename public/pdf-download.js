@@ -14,7 +14,7 @@
       const canvas=document.createElement('canvas');canvas.width=img.width;canvas.height=img.height;
       canvas.getContext('2d').drawImage(img,0,0);return canvas.toDataURL('image/png');
     }
-    q.company.logo=await compatible(q.company.logo);
+    q.company.logo=q.company.logo?(await root.BrandLogo.trim(q.company.logo)).src:'';
     for(const item of q.items)item.photos=await Promise.all(item.photos.map(compatible));
     const doc=new PDFDocument({size:mobile?root.EcoMobilePageSize:'A4',margin:0,autoFirstPage:false,bufferPages:true,info:{Title:`${q.number} - ${q.client}`,Author:q.company.name,Subject:'Proposta comercial'}});
     doc.registerFont('EC',font(ECO_PDF_FONTS.regular));doc.registerFont('EC-Bold',font(ECO_PDF_FONTS.bold));

@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import {modelo} from './proposta.js';
 import { Jimp } from 'jimp';
+import {trimLogo} from '../backend/brand-logo.js';
 import '../public/pdf-renderer.js';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
@@ -19,7 +20,7 @@ async function decodeImage(value) {
 export async function gerarPDFEcoclean(q, options = {}) {
   q=modelo.toPublicProposal(q);
   const photos=await Promise.all(q.items.map(i=>Promise.all(i.photos.map(decodeImage))));
-  const logo=q.company.logo?await decodeImage(q.company.logo):null;
+  const logo=q.company.logo?await (await trimLogo(q.company.logo)).getBuffer('image/png'):null;
   const mobile=options.format==='mobile';
   const doc=new PDFDocument({size:mobile?globalThis.EcoMobilePageSize:'A4',margin:0,autoFirstPage:false,bufferPages:true,info:{Title:`${q.number} - ${q.client}${mobile?' (celular)':''}`,Author:q.company.name,Subject:'Proposta comercial'}});
   doc.registerFont('EC',asset('plus-jakarta-regular.ttf'));

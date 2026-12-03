@@ -1,4 +1,5 @@
 import express from 'express';
+import {trimLogo} from './brand-logo.js';
 import {IntegrationService} from './integration-service.js';
 import {GoogleAdsProvider,MetaAdsProvider} from './ad-spend-providers.js';
 import {registerIntegrations} from './integration-routes.js';
@@ -68,6 +69,14 @@ export function createApp(options={}){
   app.get('/api/health',(req,res)=>res.json({status:'ok',product:'epic-clean'}));
   // Política de Privacidade e Termos públicos (exigidos pela tela de consentimento do Google).
   registerPublicPages(app,()=>repo.config('settings')?.company||repo.config('companySetupDraft')?.company);
+  let brandIconCache=null;
+  app.get('/brand-icon.png',wrap(async(req,res)=>{
+    const logo=(repo.config('settings')?.company||repo.config('companySetupDraft')?.company)?.logo;
+    if(!logo)return res.redirect('/assets/product-icon.svg');
+    const key=hash(logo);
+    if(brandIconCache?.key!==key){const image=await trimLogo(logo);image.contain({w:192,h:192});brandIconCache={key,bytes:await image.getBuffer('image/png')}}
+    res.set({'Cache-Control':'no-cache',ETag:'"'+key+'"'}).type('png').send(brandIconCache.bytes);
+  }));
   app.get('/api/session',(req,res)=>res.json({...sec.status(req),needsCompanySetup:!!req.session&&!completed(repo)}));
   app.post('/api/setup',sec.sameOrigin,wrap(sec.setup));app.post('/api/login',sec.sameOrigin,wrap(sec.login));
   app.use('/api',sec.requireAuth,sec.csrf,largeJson);app.post('/api/logout',sec.logout);
@@ -145,7 +154,7 @@ export function createApp(options={}){
   const indexHtml=fs.readFileSync(path.join(root,'public/index.html'),'utf8').replace(/(src|href)="([a-zA-Z0-9_.-]+\.(?:js|css))"/g,`$1="v/${assetVersion}/$2"`);
   app.get('/',(req,res)=>res.set('Cache-Control','no-cache').type('html').send(indexHtml));
   // PWA: o manifesto sai pelo Express (fora de public/) para ter o tipo certo também atrás do CDN da Hostinger.
-  const manifest=JSON.stringify({name:'Orçamentos',short_name:'Orçamentos',description:'Orçamentos, agenda e financeiro.',lang:'pt-BR',start_url:'/',scope:'/',display:'standalone',orientation:'portrait',background_color:'#f8fafc',theme_color:'#334155',icons:[{src:'/assets/product-icon.svg',sizes:'any',type:'image/svg+xml',purpose:'any'}]});
+  const manifest=JSON.stringify({name:'Orçamentos',short_name:'Orçamentos',description:'Orçamentos, agenda e financeiro.',lang:'pt-BR',start_url:'/',scope:'/',display:'standalone',orientation:'portrait',background_color:'#f8fafc',theme_color:'#334155',icons:[{src:'/brand-icon.png',sizes:'192x192',type:'image/png',purpose:'any'}]});
   app.get('/manifest.webmanifest',(req,res)=>res.set('Cache-Control','no-cache').type('application/manifest+json').send(manifest));
   // O service worker precisa ficar na raiz (escopo /) e sem a versão no caminho.
   app.get('/sw.js',(req,res)=>res.set({'Cache-Control':'no-cache','Service-Worker-Allowed':'/'}).type('application/javascript').sendFile(path.join(root,'public/sw.js')));

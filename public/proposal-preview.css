@@ -104,3 +104,6 @@
 .pp .pp-client>.corporate{flex:1 0 100%;border-left:0;border-top:1px solid #d9e3dd;padding:12px 0 0;margin-top:12px;overflow-wrap:anywhere}
 .pp-m .pp-client.has-corporate>div{flex:none}
 @media(max-width:830px){.pp .pp-client.has-corporate>div{flex:none}}
+
+/* Preserve the uploaded logo alpha channel, without a generated white plate. */
+.pp .pp-logo.plate{background:transparent;padding:0;border-radius:0}
